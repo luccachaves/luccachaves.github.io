@@ -1,0 +1,407 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,geometry,booktabs,xcolor,hyperref,fancyhdr,lmodern}
+\geometry{left=26mm,right=26mm,top=25mm,bottom=25mm,headheight=15pt}
+\definecolor{ink}{HTML}{162F48}
+\definecolor{sea}{HTML}{006E70}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Lucca Jordão Chaves},pdftitle={The minimum size of a saturated 8-Sperner family}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}EXTREMAL SET THEORY}
+\fancyhead[R]{\small\sffamily\color{sea}Saturated 8-Sperner families}
+\fancyfoot[L]{\small\sffamily\color{ink}Draft for mathematical review\quad\textperiodcentered\quad 29 December 2026}
+\fancyfoot[R]{\sffamily\color{sea}\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\newcommand{\topic}[2]{\clearpage{\sffamily\bfseries\color{sea}#1\par}\vspace{2mm}{\LARGE\sffamily\bfseries\color{ink}#2\par}\medskip}
+\newcommand{\sub}[1]{\par\medskip{\large\sffamily\bfseries\color{ink}#1\par}\nopagebreak}
+\newcommand{\sat}{\operatorname{sat}}
+\newcommand{\F}{\mathcal F}
+\newcommand{\B}{\mathcal B}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathcal N}
+\raggedbottom
+\begin{document}
+
+\newcommand{\chapterpage}[1]{\clearpage\section{#1}}
+\newcommand{\claim}[2]{\par\medskip\noindent{\color{sea}\bfseries #1.}\enspace\emph{#2}\par}
+\newcommand{\pf}{\textit{Proof.}\enspace}
+\newcommand{\done}{\unskip\nobreak\hfill$\square$\par}
+\setcounter{tocdepth}{1}
+\renewcommand{\arraystretch}{1.18}
+\thispagestyle{empty}
+{\sffamily\color{sea}\bfseries COMBINATORICS \quad / \quad RESEARCH DISSERTATION}
+\par\vspace{22mm}
+{\fontsize{27}{33}\selectfont\sffamily\bfseries\color{ink}The minimum size of a saturated\\8-Sperner family\par}
+\vspace{4mm}
+{\Large\color{sea}A construction with 106 sets and a\\computer-assisted lower bound\par}
+\vspace{9mm}
+{\Large\sffamily\color{ink}Lucca Jordão Chaves\par}
+{\small With assistance from GPT 6.3 Astra in formulating and developing the arguments, constructing the family and preparing the manuscript.\par}
+\vspace{7mm}
+\hrule\medskip
+\textbf{Abstract.} How small can a family of subsets be if it contains no strictly increasing chain of nine sets, yet adding any missing set creates such a chain? We construct a family of size 106 for every ground set of size at least twelve. The construction uses ten distinguished points, two disjoint four-cycles and an involution. We give a direct proof of saturation by classifying the minimal transversals of eight four-element sets.
+
+For sufficiently large ground sets, a separate argument gives a proposed lower bound of 90. Its main steps are a reduction to pairs of blockers, two enumerations of multigraphs and a reconstruction by point deletion. These computations and the external classification they use require independent review. The two central layers account for the remaining difference of sixteen sets.
+
+\medskip\textbf{Keywords.} Boolean lattice, saturated family, extremal set theory, minimal transversal, edge cover.
+\vfill
+{\sffamily\color{ink}University review draft \quad / \quad 29 December 2026\par}
+\clearpage
+\tableofcontents
+\vfill
+\sub{How to read the two arguments}
+Sections 1--6 develop the construction without requiring any software. Section 7 starts the lower bound from a general saturated family, independently of the form of our example. Sections 8--11 specify the finite cases and their enumeration. Section 12 separates the conclusions from the unresolved compatibility question.
+
+The appendix gives the verification commands. The upper certificate can be checked with Python alone. The lower-bound computations also require a C++17 compiler.
+\chapterpage{Introduction and research question}
+Suppose that every subset of a finite ground set is available to us. We want to choose a collection in which no nine sets sit inside one another in strict succession. There are many ways to achieve this. The empty collection is one. The problem becomes more restrictive when we insist that \emph{every} further choice creates a forbidden chain.
+
+\claim{Definition 1}{Let $X$ have $n$ elements. A strict chain of length $t$ is a sequence $F_1\subsetneq\cdots\subsetneq F_t$ of subsets of $X$. A family $\F\subseteq 2^X$ is $k$-Sperner if it contains no chain of length $k+1$. It is saturated if it is $k$-Sperner and adjoining any $Z\in 2^X\setminus\F$ creates such a chain.}
+A saturated family is maximal under inclusion. Its cardinality, however, can be small. For example, on at least two points the family $\{\varnothing,X\}$ is saturated 2-Sperner. Every missing $Z$ creates the chain $\varnothing\subsetneq Z\subsetneq X$. A single set cannot have this property because adding one set gives only two.
+\sub{The extremal parameter}
+Define
+\[
+ \sat(n,k)=\min\{|\F|:\F\subseteq 2^{[n]}\text{ is saturated }k\text{-Sperner}\}.
+\]
+For each fixed $k$, this minimum eventually stabilizes as $n$ increases [2,4]. We denote the stable value by $\sat(k)$. Our question is
+\[
+ \textit{What is the exact value of }\sat(8)\textit{?}
+\]
+The question is a finite-parameter instance of a broader investigation into the growth of $\sat(k)$ [5]. An improvement for a single parameter can also improve constructions for indefinitely many larger parameters, through composition.
+\sub{Two different proof obligations}
+An upper bound needs one explicit saturated family. A lower bound must constrain every saturated family, including ones that share none of the visible symmetries of the proposed example. We therefore keep the two arguments separate.
+
+Our main results give the interval $90\le\sat(8)\le106$, subject to the computational checks specified below. The upper bound holds already for every $n\ge12$. The lower bound concerns the eventual value. The distinction is essential because its proof uses a large homogeneous block obtained by a counting argument.
+\chapterpage{Earlier results and the course of the investigation}
+Morrison, Noel and Scott [2] developed a method for assembling saturated systems from layers and composing smaller constructions. Martin and Veldt [4] gave a 56-member example for seven layers. Chen [3] reports the exact eventual values 30 and 55 for six and seven layers. For eight layers, Charton, Ellenberg, Wagner and Williamson [1, Appendix C] give an explicit family of size 108.
+
+We first checked the 108-member example. A second baseline arose by adding one free coordinate to a 55-member family. This doubles the number of members and gives 110. Neither starting point determined how small the middle layers could be.
+\sub{Successive lower estimates}
+For eight layers, the extreme layers each cost at least one member. Each layer adjacent to an extreme costs at least seven. Denote the bounds used for the two remaining symmetric pairs by $u$ and $v$, in order from the outside in. The resulting total is
+\[
+                  2(1+7+u+v).
+\]
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Step in the investigation & $u$ & $v$ & Total\\\midrule
+Point deletion and the Fano case &14&18&80\\
+Exclusion of the first equality cases &15&19&84\\
+Uniformity and the central classification &16&20&88\\
+Reconstruction with one extra member &17&20&90\\\bottomrule
+\end{tabular}
+\end{center}
+These are stages of the present investigation. The proof below goes directly to the strongest estimates, without assuming the intermediate calculations.
+\sub{How the construction changed}
+The local value 17 suggested a graph with nine edges and eight minimal vertex covers. This graph fixes the second layer, and complementation fixes its counterpart. The search then had to connect those layers through two compatible middle families.
+
+We examined families of four-element sets and permutations exchanging the two halves. One candidate of apparent size 98 contained repetitions and was discarded. The surviving example has size 106. Sections 4 and 5 explain why it works without assuming anything about the search procedure or the completeness of the candidate list.
+\chapterpage{Blockers and a criterion for saturation}
+A \emph{clutter}, or antichain, is a family in which distinct sets are incomparable. For a nonempty clutter $R$ of nonempty subsets of a finite set $C$, a \emph{transversal} is a set meeting every member of $R$. Its \emph{blocker} $b(R)$ consists of the inclusion-minimal transversals. A minimal transversal need not have minimum cardinality.
+
+\claim{Lemma 1}{For every $Y\subseteq C$, either $Y$ contains a member of $R$, or $C\setminus Y$ contains a member of $b(R)$, exclusively. Consequently $b(b(R))=R$.}
+\pf If $Y$ contains no member of $R$, then every member meets its complement. Delete points from this complement while it remains a transversal. Conversely, a transversal in the complement rules out a member of $R$ inside $Y$. Thus the sets meeting all of $b(R)$ are exactly the supersets of members of $R$. Taking minimal elements proves the identity.\done
+
+Let $X=C\sqcup H$ with $H\ne\varnothing$. Write $D(Q)=\{X\setminus B:B\in Q\}$. Call members avoiding $H$ small and members containing all of $H$ large.
+\claim{Lemma 2}{The family $R\cup D(b(R))$ is a maximal antichain in $2^X$.}
+\pf Within each part this follows from incomparability. A small member meets every blocker, so cannot lie in its complement. A large member contains $H$ and cannot be small. Finally apply Lemma 1 to $Y=Z\cap C$. Either $Z$ contains a small member or $Z$ lies in a large one. Thus every outside set is comparable to a member.\done
+
+\claim{Lemma 3}{Let $\A_0,\ldots,\A_{k-1}$ be maximal antichains. Suppose that for adjacent rows no member of the later row is contained in any member of the earlier row, including equality. Then their union is saturated $k$-Sperner.}
+\pf By maximality, every later member has a strict predecessor in the preceding row, and every earlier member has a strict successor in the next row. Iteration rules out reverse inclusions and repetitions between any two rows. A chain has at most one member per row.
+
+For an external $Z$, each row has a member strictly below or strictly above $Z$, never both. Rows with members below $Z$ form an initial segment by the predecessor property. From the last such row choose a member below $Z$ and descend. From the first remaining row choose a member above $Z$ and ascend. Omitting either empty segment, these chains join through $Z$ to give length $k+1$.\done
+\chapterpage{Construction on a ten-point core}
+\claim{Theorem 1}{For every $n\ge12$, there exists a saturated 8-Sperner family of size 106 on $n$ points.}
+We first specify every layer. We then compute the blockers and check the adjacent inclusions required by Lemma 3.
+
+Write $X=C\sqcup H$ with $C=\{1,2,\ldots,9,A\}$, where $A$ denotes the tenth point, and $|H|\ge2$. A word denotes the set of its characters, so $128A$ means $\{1,2,8,A\}$. In a list of sets each one-character word denotes a singleton.
+\sub{Three input families}
+\begin{align*}
+S&=\{1,2,5,6,9,A\}\quad\text{(six singleton sets)},\\
+P&=\{13,14,23,24,57,58,67,68,9A\},\\
+V&=\{1256,3456,1289,128A,3479,347A,569A,789A\}.
+\end{align*}
+Let $\pi=(4\ 8)(6\ 7)$ fix all other points, and put $\rho(Y)=X\setminus\pi(Y)$. For a family apply $\rho$ to each member. Define
+\[
+\begin{array}{ll}
+\A_0=\{\varnothing\}, &\A_1=S\cup D(b(S)),\\
+\A_2=P\cup D(b(P)), &\A_3=b(V)\cup D(V),\\
+\A_{7-i}=\rho(\A_i)\quad(0\le i\le3),&\F=\bigcup_{i=0}^7\A_i.
+\end{array}
+\]
+\sub{Checking the counts}
+The unique member of $b(S)$ is $12569A$. The graph $P$ consists of two disjoint copies of $K_{2,2}$ and one isolated edge. A minimal vertex cover chooses one whole side of each bipartite component and one endpoint of the edge. Hence $|b(P)|=8$, with all members of size five.
+
+
+For instance, the first four edges of $P$ join $\{1,2\}$ to $\{3,4\}$. Omitting a vertex on both sides would leave their joining edge uncovered. Choosing both vertices on one side suffices. Thus the eight possibilities for $b(P)$ are
+\[
+ \{I\cup J\cup\{z\}:I\in\{12,34\},\ J\in\{56,78\},\ z\in\{9,A\}\}.
+\]
+\sub{The two middle rows}
+It remains to compute $b(V)$. We will show that it consists of precisely the following twenty triples.
+\[
+\begin{array}{rrrrrrrrrr}
+157&257&167&267&358&458&368&468&578&678\\
+139&239&149&249&13A&23A&14A&24A&59A&69A
+\end{array}
+\]
+
+The proof on the next page also explains why each of these triples contains an edge of $P$. This will establish the transition from layer 2 to layer 3.
+
+\chapterpage{A direct proof of the 106-member construction}
+\sub{Step 1. Classify all minimal transversals of $V$}
+Let $T$ meet every member of $V$. We find a listed triple inside $T$ by considering the two points 5 and 6.
+
+\textit{Case 1.} Suppose $T$ avoids $56$. To meet $1256$ and $3456$ it must choose $i\in12$ and $j\in34$. To meet $569A$ it must choose $z\in9A$. The resulting eight possible triples $ijz$ meet all of $V$. Indeed the mixed rows beginning with $12$ or $34$ are hit by $i$ or $j$, and the last two rows are hit by $z$.
+
+\textit{Case 2.} Suppose $T$ contains $u\in56$. If $9A\subseteq T$, then $u9A$ meets every row. Otherwise one of $9,A$ is absent. Inspecting the two mixed rows ending in the absent point forces $T$ to meet both $128$ and $347$.
+
+If $T$ meets both $12$ and $34$ and contains a point of $9A$, we already have a triple from Case 1. If $T$ avoids $9A$, the row $789A$ forces 7 or 8. In the remaining situations $T$ must also contain 7 or 8, since it misses $12$ or $34$.
+
+If both 7 and 8 occur, use $u78$. If only 7 occurs, meeting $128$ forces $i\in12$, giving $iu7$. If only 8 occurs, meeting $347$ forces $j\in34$, giving $ju8$. Each triple hits $1256,3456,569A$ through $u$, hits $789A$ through 7 or 8, and meets both $128$ and $347$.
+
+Thus every transversal contains one of $8+2+2+4+4=20$ distinct transversal triples. None can contain a smaller transversal, proving the list.
+\sub{Step 2. Establish the row sizes}
+By Lemma 2 the first three internal rows are maximal antichains, using $b(b(V))=V$ in the third. Their images under the inclusion-reversing bijection $\rho$ are maximal antichains as well. The endpoints are the singleton families consisting of the empty set and the whole universe.
+\[
+\begin{array}{c|rrrrrrrr}
+i&0&1&2&3&4&5&6&7\\\hline
+\text{Small}&1&6&9&20&8&8&1&0\\
+\text{Large}&0&1&8&8&20&9&6&1\\\hline
+|\A_i|&1&7&17&28&28&17&7&1
+\end{array}
+\]
+These counts will add without duplication once we verify the order of adjacent rows.
+\chapterpage{Compatibility and the composition bound}
+\sub{Step 3. Order the adjacent rows}
+In internal row $i$, small members have size $i$ and large members have size $n-7+i$. Neither type can be contained in an earlier member of the same type. A large member cannot be contained in a small one. It remains to exclude a later small member inside an earlier large one.
+
+It suffices for each later small member to contain an earlier small member. This containment makes the later set meet each blocker of the earlier small family. The checks up to the middle are as follows.
+\begin{enumerate}
+\item Each pair of $P$ contains a singleton of $S$. The edge $9A$ contains two.
+\item The triples $ijz$ contain $ij\in P$, and $u9A$ contains $9A$. The remaining triples contain $u7$ or $u8$, also in $P$.
+\item The small members of row 4 are $\pi(V)$. The table gives a witness in row 3 directly below each one.
+\end{enumerate}
+\begin{center}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Row 4 &1257&3578&1249&124A&3689&368A&579A&469A\\
+Row 3 &157&358&149&14A&368&368&59A&69A\\\bottomrule
+\end{tabular}
+\end{center}
+The endpoints are immediate. Applying $\rho$ to any forbidden inclusion in the upper half would give a forbidden inclusion in the lower half. Lemma 3 now proves saturation and disjointness. The size is $2(1+7+17+28)=106$, proving Theorem 1.\done
+For example, fix $h\in H$ and insert $Z=12579A\cup\{h\}$. The following chain has nine terms, since $H$ has at least two points:
+\[
+\varnothing\subsetneq5\subsetneq57\subsetneq157\subsetneq1257\subsetneq12579
+\subsetneq12579A\subsetneq Z\subsetneq X.
+\]
+Here $12579$ is $\pi(12569)$ with $12569\in b(P)$, and $12579A$ is the image under $\pi$ of the sole member of $b(S)$.
+\sub{Corollary 1. A bound for larger parameters}
+The involution interchanges the 53 members of each type. Both endpoints occur. No core point has the incidence signature of $H$ since each occurs in a member of $S$ or $P$. Thus $H$ is a homogeneous atom. Lemma 18 and Remark 19 of [2] multiply the two part sizes separately and combine parameters $k_1,k_2$ into $k_1+k_2-2$.
+
+
+After $j$ copies the parameter is $8+6(j-1)=6j+2$ and each part has $53^j$ members. To add $s$ to the parameter, compose with the family of all subsets of $s$ fresh points, with and without a new block. This is a Boolean lattice on $s+1$ units. Every external set splits the block and can be inserted at the block step of a maximal chain ordered with its selected fresh points first. Thus for $j\ge1$ and $0\le s\le5$,
+\[
+\sat(6j+2+s)\le2^{s+1}53^j.
+\]
+Taking base-two logarithms and dividing by $6j+2+s$ gives a limiting upper exponent of $\log_2(53)/6\approx0.95465341$.
+\chapterpage{Canonical layers in an arbitrary family}
+\claim{Theorem 2 (computer-assisted)}{For all sufficiently large $n$, every saturated 8-Sperner family on $n$ points has at least 90 members, subject to the finite checks and the classification in [3].}
+We detail the canonical reduction of Chen [3] to explain why the special form used in our example leads to necessary numerical conditions for an arbitrary minimizer.
+\sub{Step 1. Find indistinguishable points}
+Let $n\ge3\cdot2^{106}$ and choose a minimum family $\F$. By Theorem 1, $|\F|\le106$. Assign to each point $x$ the signature $\{F\in\F:x\in F\}$. There are at most $2^{106}$ signatures, so one class $H$ contains at least three points. Each member contains $H$ or avoids it. Set $U=X\setminus H$.
+\sub{Step 2. Recover the eight rows}
+Remove all minimal members as row zero, then all remaining minimal members as row one, and continue. The index of a set equals the maximum length of a chain ending there minus one. This follows inductively since a set becomes minimal just after the last of its proper subsets in the family is removed.
+
+Any external set supplies a nine-term chain upon insertion. Removing it leaves an eight-term chain, with exactly one member in each row. The rows are antichains and their indices increase along every strict inclusion in $\F$.
+\sub{Step 3. Obtain the blocker pairs}
+For row $i$, let $R_i$ consist of its small members and $Q_i$ of the complements in $X$ of its large members. For every $Y\subseteq U$ insert $Y\cup\{h\}$ with $h\in H$. It is external since it splits $H$. The row-$i$ member of the resulting chain either lies below this set, giving $R\in R_i$ with $R\subseteq Y$, or above it, giving $B\in Q_i$ disjoint from $Y$.
+
+Both alternatives cannot occur, by the antichain property. Thus $Y$ hits $Q_i$ precisely when it contains a member of $R_i$. Taking minimal elements gives mutual blockers. In an internal row neither side can be empty, since that would force the row to be $\{\varnothing\}$ or $\{X\}$, which can occur only at an endpoint.
+
+Every small member has at least $i$ points by its chain below. Every member also has a chain through all higher rows: in the next row, the mixed-set argument above gives comparability with its core trace, hence with the original member, and the row indices force upward inclusion. Iterating gives $|B|\ge7-i$ for every $B\in Q_i$.
+\chapterpage{From blockers to a finite problem}
+\sub{Local parameters and private witnesses}
+A \emph{clutter} is a family in which no member properly contains another. Call two nonempty clutters $R,Q$ on a common finite universe admissible for $(r,s)$ if $Q=b(R)$, $R=b(Q)$, and their respective minimum member sizes are at least $r$ and $s$. Define
+\[
+m(r,s)=\min_{(R,Q)\ \mathrm{admissible}} (|R|+|Q|).
+\]
+Interchanging $R$ and $Q$ shows $m(r,s)=m(s,r)$. By Lemma 1 it suffices to compute one blocker to recover both sides.
+
+For each $A\in R$ and $y\in A$, minimality gives $B_y\in Q$ such that $A\cap B_y=\{y\}$. These private witnesses are distinct. In particular $m(1,6)\ge7$ by using the opposite orientation.
+
+For example, let $A=\{a,b,c\}$. If removing $a$ destroys transversality, then some member of $Q$ meets $A$ only in $a$. It cannot simultaneously witness the necessity of $b$. This explains why the bound counts distinct witnesses.
+\claim{Lemma 4 (deletion)}{If $s\ge2$ and a point $x$ occurs in $d$ members of $R$, then deleting those members gives an admissible pair for $(r,s-1)$ of total size at most $|R|+|Q|-d$.}
+\pf For a point $x$ in $d$ members of $R$, remove these members to obtain $R'$. When $s\ge2$, $R'$ is nonempty, since $\{x\}$ cannot hit $R$. A set avoiding $x$ hits $R'$ precisely when adjoining $x$ makes it hit $R$. Consequently
+\[
+Q'=b(R')=\min_{\subseteq}\{B\setminus\{x\}: B\in Q\}.
+\]
+The new pair is admissible for $(r,s-1)$. If $\ell=|Q|-|Q'|$, the total drops by $d+\ell$. Every projected member of $Q'$ has a unique preimage, since two distinct preimages would be comparable.\done
+\sub{Low degrees and the size of the search}
+Suppose all points have degree at most two in $R$ and the minimum hitting size is exactly $s$. The latter follows for a minimum pair, since otherwise deleting any active point would leave a smaller pair for the original parameters. Writing $a=|R|$ gives $s\le a\le2s$. One point per member suffices and each point hits at most two members.
+
+Make one vertex per member of $R$ and one edge per active point. A point occurring once gives a loop, counted once in the degree. A point occurring twice joins its two vertices. Parallel edges are distinct. The minimum degree is at least $r$ and $Q$ is exactly the collection of inclusion-minimal edge covers.
+
+Here an edge cover means a collection of edges incident with every vertex. Inclusion-minimality means that each chosen edge has an endpoint covered by no other chosen edge. A cover of minimum cardinality is always minimal, but not conversely.
+
+For instance, on four vertices the three edges of a star form a minimal cover even when extra edges join its leaves and allow a two-edge cover. We must count both kinds of covers because the blocker includes every minimal transversal.
+\chapterpage{Enumerating the reduced multigraphs}
+Delete edges while degrees remain at least $r$, stopping when no more deletions are possible. Minimum cover size cannot decrease. Each minimal cover of the reduced graph is still minimal in the original. A deleted edge belonged to an original minimal cover by the private-witness property. Thus any deletion strictly decreases the count. The reduced vertex incidence sets need not form a clutter.
+\sub{Enumeration at threshold $T$}
+Keep reduced graphs with minimum cover size at least $s$ and at most $T-a$ minimal covers. Counts below are program outputs with repeated labellings, not isomorphism counts. In nonempty rows each graph has exactly $T-a$ minimal covers and every such cover has size $s$.
+\begin{center}
+\begin{tabular}{ccrrr}
+\toprule
+$(r,s)$ & $T$ & \texttt{covers} & \texttt{stars} & Cover size\\\midrule
+$(2,2)$ &6&5&6&2\\
+$(2,3)$ &9&2&3&3\\
+$(2,4)$ &12&1&315&4\\
+$(2,5)$ &15&0&0&---\\
+$(3,4)$ &19&0&0&---\\\bottomrule
+\end{tabular}
+\end{center}
+In a reduced graph every edge has an endpoint of degree exactly $r$.
+The following two implementations produced the table above. They need not count isomorphism classes.
+\begin{itemize}
+\item \texttt{covers.cpp} fills the first deficient vertex up to degree
+$r$ in nondecreasing partner order, allowing earlier vertices to receive
+more edges. This reaches every reduced graph up to relabelling:
+at each step choose any missing incidences of a target graph to fill
+the deficit. Previously untouched partners can be numbered consecutively
+in order of first use, since they have no fixed incidences yet.
+When all deficits vanish no target edge can remain by minimality.
+An edge with both endpoints overfull cannot be repaired.
+A matching of size $a-s+1$ gives a cover of size at most $s-1$
+by covering remaining vertices individually.
+The program branches on the first incident edge chosen at the first
+uncovered vertex, excluding earlier alternatives. Each chosen edge must
+retain a private endpoint, and multiplicities weight choices.
+\item \texttt{stars.cpp} first fixes the number $h$ of vertices of
+degree greater than $r$. They are independent and have no loops, so
+$h(r+1)\leq(a-h)r$. It enumerates the remaining incidence rows with
+sum $r$, sorting ordinary vertices by loop count and high vertices
+by their incidence columns. These two orders can be imposed successively.
+Minimal covers decompose uniquely into disjoint stars, single links
+and single loops: every selected edge needs a private endpoint.
+A subset recurrence chooses the component containing the first remaining
+vertex and multiplies the edge multiplicities. A separate minimum-cover
+recurrence covers that vertex alone or pairs it with a remaining neighbor.
+\end{itemize}
+
+A star with at least two edges has a unique center. For a single link we count the component once, without choosing a center. This prevents double counting. Both programs can stop counting after $T-a$ is exceeded. The script \texttt{check\_extended.py} checks every retained graph by directly enumerating subsets of its edges.
+\chapterpage{The exact local minimum for the second layer}
+\claim{Lemma 5}{For $1\le s\le4$, $m(2,s)\ge3s$. In equality cases every member of $Q$ has size $s$. Moreover $m(2,5)\ge16$.}
+\pf For $1\le s\le4$, we claim total at least $3s$, with all members of
+$Q$ of size $s$ in case of equality. At $s=1$ there is at least one
+edge of $P$ and at least two private witnesses in $Q$. Equality gives a
+single two-point edge with its singleton blockers.
+For $2\le s\le5$, take a minimum pair of total at most $3s$, if one
+exists. A point of degree $d\ge3$ gives residual total at least
+$3(s-1)$ by induction. Thus $d=3$, the residual attains equality
+and $|Q'|=|Q|$. Every residual blocker has size $s-1$, so each
+preimage contains $x$. Equal counts imply every member of $Q$
+contains $x$, impossible since the singleton would hit $Q$.
+Consequently the finite test applies. For $s=2,3,4$ it forces total
+$3s$ with no graph deletion, and all covers have size $s$. This
+proves the assertion for every minimizer (if the threshold is not
+attained the equality assertion is vacuous). For $s=5$ there is no
+candidate, proving $m(2,5)\ge16$.\done
+\claim{Proposition 1 (computer-assisted)}{The exact value of $m(2,5)$ is 17.}
+\pf The pair $(P,b(P))$ of Section 4 has nine and eight members respectively. It remains to exclude total 16. One more unit in the enumeration threshold permits a deletion to lose one extra blocker. We therefore reconstruct the possible pairs explicitly.
+\sub{Step 1. Start the recursion}
+To exclude total 16 for $(2,5)$, enumerate pairs of total at most $3s+1$ recursively for $s=1,\ldots,5$. For $s=1$ the possibilities for $Q$ are two singletons, three singletons, or a singleton and a disjoint pair. Indeed two members of $Q$ must be disjoint, and the product of their sizes counts their minimal transversals. Three members leave room for only one member of $R$.
+
+For low degrees the bound $a\le2s$ still applies. For $2\le s\le4$, hitting size above $s$ would contradict the base bound for $s+1$. For $s=5$ it would permit a deletion leaving total at most 15 with hitting size at least five. The two programs now use the larger threshold $3s+1$.
+
+\sub{Step 2. Restore every possible deleted edge}
+Every retained reduced graph has total at least $3s$ by direct counting. If a deletion occurred, the reduced total is exactly $3s$ and the incidence rows form a clutter, checked for every such graph. For a removed edge $e$, choose an endpoint $i$. Each vertex outside $e$ has a retained incident edge avoiding $i$, by incomparability with row $i$. Cover those vertices this way, add $e$, then minimize. The resulting cover contains $e$ and no other removed edge. Different removed edges therefore cost distinct missing covers. At most one edge was removed. Try every loop and link as a possible restoration, as well as no restoration.
+
+In particular, if a removed edge is a loop, use its unique endpoint for $i$. Parallel links are restored as distinct points. After each restoration recompute the blocker from the incidence rows. Reject a family if it fails involution, a size constraint or the total bound. This completes the case in which all point degrees are at most two.
+\chapterpage{Reconstruction and the central estimate}
+\sub{Step 3. Restore a point of degree at least three}
+By the base bounds, $d+\ell\le4$. The residual is in the preceding list for $s-1$. When $\ell=0$ simply try all choices of which residual rows acquire $x$. No other active point can be new.
+
+When $\ell=1$, we have $d=3$ and residual total $3(s-1)$. All residual rows of $Q'$ have size $s-1$, so all their representatives contain $x$. The extra row $D$ avoids $x$ since a projection from a row containing $x$ cannot be dominated without violating incomparability. It contains a residual row. The minimal transversals containing $x$ are precisely $\{x,y\}$ for $y\in D$, as no singleton suffices. Hence $|D|=3$ and $s\le3$. Try each intersection of $D$ with the residual support and complete with fresh points up to relabelling.
+
+The number of retained labelled families after removing exact duplicates is shown below. Different choices of labels explain the differing intermediate counts. Neither count is the number of isomorphism classes.
+\begin{center}
+\begin{tabular}{lrrrr}\toprule
+Input enumeration & $s=2$ & $s=3$ & $s=4$ & $s=5$\\\midrule
+\texttt{small.cpp} &28&79&9&0\\
+\texttt{repeat.py} &22&53&25&0\\\bottomrule
+\end{tabular}
+\end{center}
+Every case either has maximum degree at most two or admits the deletion just analyzed. Since the final lists are empty, total 16 is excluded, proving Proposition 1.\done
+\claim{Proposition 2 (computer-assisted)}{The central parameter satisfies $m(3,4)\ge20$.}
+\pf Suppose a minimum $(3,4)$ pair $(R,Q)$ has total at most 19. The finite
+test forces a point $x$ of degree $d\ge3$ in $R$. The residual $(3,3)$
+pair has total at most 16, hence consists of two copies of the seven triples of the Fano plane.
+Each of the seven residual blockers is a triple and needs a distinct
+preimage containing $x$. Also, for $x\in A\in R$, each other
+point of $A$ requires a distinct private witness avoiding $x$.
+Thus $|Q|\ge9$, and $|R|=7+d\ge10$. Equality is forced throughout.
+Exactly two members $B,C$ of $Q$ avoid $x$. They are disjoint,
+since otherwise $x$ and a common point would hit $Q$ with two points.
+For every $y\in B,z\in C$, the set $\{x,y,z\}$ hits $Q$.
+It must be minimal since all members of $R$ have size at least three.
+This gives at least $|B||C|\ge16$ distinct members of $R$ containing
+$x$, contradicting $d=3$. Therefore $m(3,4)\ge20$.\done
+
+The input from [3] in this proof is that total 14 forces the Fano pair and that 15 and 16 are impossible for $(3,3)$. The theorem excluding 16 applies to arbitrary mutual blockers with these row sizes. No assumption about their neighbors is needed.
+\chapterpage{Putting the bounds together}
+\sub{Proof of Theorem 2}
+Section 7 gives eight nonempty canonical layers. In each internal row the two clutters have minimum member sizes $i$ and $7-i$ or larger. The two extreme rows contribute at least two members in total. Symmetry of the local parameter and the two propositions give
+\begin{align*}
+|\F|&\ge 2+\sum_{i=1}^{6}m(i,7-i)\\
+    &=2+2m(1,6)+2m(2,5)+2m(3,4)\\
+    &\ge 2+2\cdot7+2\cdot17+2\cdot20=90.
+\end{align*}
+This proves the asserted lower estimate. Theorem 1 provides the upper bound, so the proposed interval for the stable value is
+\[
+                   \boxed{90\le\sat(8)\le106.}
+\]\hfill$\square$
+\sub{Where the gap remains}
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Layer $i$ &0&1&2&3&4&5&6&7&Total\\\midrule
+Proposed lower bounds &1&7&17&20&20&17&7&1&90\\
+Construction &1&7&17&28&28&17&7&1&106\\
+\textcolor{sea}{Difference}&0&0&0&8&8&0&0&0&16\\\bottomrule
+\end{tabular}
+\end{center}
+The six outer bounds are achieved simultaneously. The two central layers account for the entire gap. It remains open in this analysis whether a central layer of size 20 can occur, even before imposing compatibility with its neighbors.
+
+\sub{What would settle the question?}
+A family of size 90 would have to achieve every one of the local lower bounds. In particular, it would exhibit a pair of total 20 for $(3,4)$ and another for $(4,3)$. Even if both existed, they would have to fit between neighboring layers on a common ground set. Local minimization alone cannot certify such compatibility.
+
+An exclusion of total 20 for arbitrary $(3,4)$ pairs would immediately increase the global lower estimate by two, since the dual layer would also require at least 21 members. Conversely, a smaller construction could use larger outer layers if the savings in the middle more than compensated. Restricting the search to our particular ten-point core would miss that possibility.
+
+The proof of the upper bound stands independently of these questions. The lower estimate should be reviewed first at the completeness of the two finite searches and the point reconstruction in Section 11.
+\appendix
+\chapterpage{Verification and sources}
+\sub{Reproducing the checks}
+The companion archive contains the source, data and expected outputs. Run the following from the directory containing \texttt{layers.json}, with Python 3 assertions enabled and a C++17 compiler named \texttt{clang++}. Use a working copy because the generators overwrite their outputs.
+\begin{verbatim}
+python3 -B audit.py
+python3 -B witness.py
+python3 -B extend.py
+python3 -B check_extended.py
+clang++ -O3 -std=c++17 small.cpp -o small
+./small > small.log
+python3 -B lift.py
+python3 -B repeat.py
+\end{verbatim}
+The first two checks use different chain tests. The first reads the certificate directly. The second rebuilds the family from the three input lists. For block sizes $2,3,4,5$ the audit checks $3990$, $8086$, $16278$ and $32662$ insertions. The last two commands must each report zero candidates at $s=5$. The enumerators differ, but both use the same reconstruction code. Rechecking survivors cannot by itself establish search completeness.
+\sub{Provenance and limitations}
+Lucca Jordão Chaves selected the problem and directed the investigation. GPT 6.3 Astra assisted with the mathematical formulation, development of the proofs and construction of the 106-member family. It also wrote the software, ran the checks and drafted the manuscript. The heuristic search in \texttt{augment.cpp} is not used to prove optimality. A preliminary candidate of size 98 failed the distinctness test and was discarded. The two implementations are not independent human reviews. The Lean development in [3] has not been replayed here. Independent human verification and a broader literature review remain pending.
+\sub{References}
+{\small
+[1] F. Charton, J. S. Ellenberg, A. Z. Wagner and G. Williamson.
+\emph{PatternBoost: Constructions in Mathematics with a Little Help from AI}. \href{https://arxiv.org/abs/2411.00566v1}{arXiv:2411.00566v1}, Appendix C (2024).\par
+[2] N. Morrison, J. A. Noel and A. Scott. \emph{On Saturated $k$-Sperner Systems}. \href{https://arxiv.org/abs/1402.5646}{arXiv:1402.5646}, Lemma 18 and Remark 19 (2014).\par
+[3] J. Chen. \emph{The exact saturated 6- and 7-Sperner numbers}.
+\href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/Problems/P0054/paper/manuscript/main.tex}{Manuscript} and \href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/AiMathLab/P0054MiddleSixteenClosed.lean}{Lean theorem on total 16}, revision \texttt{20b4611}.\par
+[4] R. R. Martin and N. Veldt. \emph{Saturation of $k$-chains in the Boolean lattice}. \href{https://arxiv.org/abs/2402.14113}{arXiv:2402.14113} (2024).\par
+[5] N. Morrison, J. Noel and A. Scott. \href{https://www.openproblemgarden.org/op/saturated_k_sperner_systems_of_minimum_size}{\emph{Saturated $k$-Sperner Systems of Minimum Size}}. Open Problem Garden (2014).\par}
+\end{document}
