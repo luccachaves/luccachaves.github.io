@@ -37,7 +37,7 @@
 {\small With assistance from GPT 6.3 Astra in formulating and developing the arguments, constructing the family and preparing the manuscript.\par}
 \vspace{7mm}
 \hrule\medskip
-\textbf{Abstract.} How small can a family of subsets be if it contains no strictly increasing chain of nine sets, yet adding any missing set creates such a chain? We construct a family of size 106 for every ground set of size at least twelve. The construction uses ten distinguished points, two disjoint four-cycles and an involution. We give a direct proof of saturation by classifying the minimal transversals of eight four-element sets.
+\textbf{Abstract.} How small can a family of subsets be if it contains no strictly increasing chain of nine sets, yet adding any missing set creates such a chain? We construct a family of size 106 for every ground set of size at least twelve. The construction uses ten distinguished points, two disjoint four-cycles and an involution. We give a direct proof of saturation by classifying the minimal transversals of eight four-element sets. Composition yields $\sat(k)\le 53^{k/6}$ for every positive $k$, independently of the lower bound.
 
 For sufficiently large ground sets, a separate argument gives a proposed lower bound of 90. Its main steps are a reduction to pairs of blockers, two enumerations of multigraphs and a reconstruction by point deletion. These computations and the external classification they use require independent review. The two central layers account for the remaining difference of sixteen sets.
 
@@ -61,7 +61,7 @@ Define
 \[
  \sat(n,k)=\min\{|\F|:\F\subseteq 2^{[n]}\text{ is saturated }k\text{-Sperner}\}.
 \]
-For each fixed $k$, this minimum eventually stabilizes as $n$ increases [2,4]. We denote the stable value by $\sat(k)$. Our question is
+For each fixed $k$, this minimum eventually stabilizes as $n$ increases [2,4,6]. We denote the stable value by $\sat(k)$. Our question is
 \[
  \textit{What is the exact value of }\sat(8)\textit{?}
 \]
@@ -71,7 +71,7 @@ An upper bound needs one explicit saturated family. A lower bound must constrain
 
 Our main results give the interval $90\le\sat(8)\le106$, subject to the computational checks specified below. The upper bound holds already for every $n\ge12$. The lower bound concerns the eventual value. The distinction is essential because its proof uses a large homogeneous block obtained by a counting argument.
 \chapterpage{Earlier results and the course of the investigation}
-Morrison, Noel and Scott [2] developed a method for assembling saturated systems from layers and composing smaller constructions. Martin and Veldt [4] gave a 56-member example for seven layers. Chen [3] reports the exact eventual values 30 and 55 for six and seven layers. For eight layers, Charton, Ellenberg, Wagner and Williamson [1, Appendix C] give an explicit family of size 108.
+Gerbner et al. [6] give general bounds. Morrison, Noel and Scott [2] developed a method for assembling saturated systems from layers and composing smaller constructions. Martin and Veldt [4] gave a 56-member example for seven layers. Chen [3] reports the exact eventual values 30 and 55 for six and seven layers. For eight layers, Charton, Ellenberg, Wagner and Williamson [1, Appendix C] give an explicit family of size 108.
 
 We first checked the 108-member example. A second baseline arose by adding one free coordinate to a 55-member family. This doubles the number of members and gives 110. Neither starting point determined how small the middle layers could be.
 \sub{Successive lower estimates}
@@ -195,7 +195,7 @@ For example, fix $h\in H$ and insert $Z=12579A\cup\{h\}$. The following chain ha
 \subsetneq12579A\subsetneq Z\subsetneq X.
 \]
 Here $12579$ is $\pi(12569)$ with $12569\in b(P)$, and $12579A$ is the image under $\pi$ of the sole member of $b(S)$.
-\sub{Corollary 1. A bound for larger parameters}
+\clearpage\sub{Corollary 1. An exponential bound for every positive parameter}
 The involution interchanges the 53 members of each type. Both endpoints occur. No core point has the incidence signature of $H$ since each occurs in a member of $S$ or $P$. Thus $H$ is a homogeneous atom. Lemma 18 and Remark 19 of [2] multiply the two part sizes separately and combine parameters $k_1,k_2$ into $k_1+k_2-2$.
 
 
@@ -203,7 +203,16 @@ After $j$ copies the parameter is $8+6(j-1)=6j+2$ and each part has $53^j$ membe
 \[
 \sat(6j+2+s)\le2^{s+1}53^j.
 \]
-Taking base-two logarithms and dividing by $6j+2+s$ gives a limiting upper exponent of $\log_2(53)/6\approx0.95465341$.
+For every $k\ge2$, write $k-2=6j+s$ by Euclidean division. The remainder $s\in\{0,\ldots,5\}$ supplies exactly the missing steps between consecutive compositions. For $j=0$ use the Boolean construction alone. With $\alpha=\log_2(53)/6$,
+\[
+\log_2\sat(k)\le \alpha k+1-2\alpha+(1-\alpha)s\le \alpha k+6-7\alpha<\alpha k,
+\]
+since $6/7<\alpha<1$. For $k=1$ a single empty set suffices. Thus for all positive $k$,
+\[
+\boxed{\sat(k)\le 2^{(1-\varepsilon)k},\qquad
+\varepsilon=1-\tfrac16\log_2 53\approx0.04534659.}
+\]
+This improves the $0.04085$ reported for the 108-set construction in [1, Sec. 4.3]. We make no claim of optimality or priority.
 \chapterpage{Canonical layers in an arbitrary family}
 \claim{Theorem 2 (computer-assisted)}{For all sufficiently large $n$, every saturated 8-Sperner family on $n$ points has at least 90 members, subject to the finite checks and the classification in [3].}
 We detail the canonical reduction of Chen [3] to explain why the special form used in our example leads to necessary numerical conditions for an arbitrary minimizer.
@@ -331,10 +340,14 @@ Input enumeration & $s=2$ & $s=3$ & $s=4$ & $s=5$\\\midrule
 \end{tabular}
 \end{center}
 Every case either has maximum degree at most two or admits the deletion just analyzed. Since the final lists are empty, total 16 is excluded, proving Proposition 1.\done
+\claim{External lemma (Chen [3], v1.1.2)}{Every admissible $(3,3)$ pair has total at least 14. Equality occurs precisely for two copies of the lines of the same Fano plane, up to relabelling and unused points. Totals 15 and 16 are impossible.}
+For total 16, take $H=R$ in the Lean declaration
+{\small\ttfamily AiMathLab.P0054.MiddleSixteenClosed.\allowbreak middle\_sixteen\_impossible}.
+The clutter hypothesis holds by definition, $b(H)=Q$, and both minimum row sizes are at least three. The other assertions are separate inputs from [3].
 \claim{Proposition 2 (computer-assisted)}{The central parameter satisfies $m(3,4)\ge20$.}
 \pf Suppose a minimum $(3,4)$ pair $(R,Q)$ has total at most 19. The finite
 test forces a point $x$ of degree $d\ge3$ in $R$. The residual $(3,3)$
-pair has total at most 16, hence consists of two copies of the seven triples of the Fano plane.
+pair has total at most 16 by deletion, hence by the external lemma consists of two copies of the seven triples of the Fano plane.
 Each of the seven residual blockers is a triple and needs a distinct
 preimage containing $x$. Also, for $x\in A\in R$, each other
 point of $A$ requires a distinct private witness avoiding $x$.
@@ -346,7 +359,6 @@ It must be minimal since all members of $R$ have size at least three.
 This gives at least $|B||C|\ge16$ distinct members of $R$ containing
 $x$, contradicting $d=3$. Therefore $m(3,4)\ge20$.\done
 
-The input from [3] in this proof is that total 14 forces the Fano pair and that 15 and 16 are impossible for $(3,3)$. The theorem excluding 16 applies to arbitrary mutual blockers with these row sizes. No assumption about their neighbors is needed.
 \chapterpage{Putting the bounds together}
 \sub{Proof of Theorem 2}
 Section 7 gives eight nonempty canonical layers. In each internal row the two clutters have minimum member sizes $i$ and $7-i$ or larger. The two extreme rows contribute at least two members in total. Symmetry of the local parameter and the two propositions give
@@ -392,16 +404,17 @@ clang++ -O3 -std=c++17 small.cpp -o small
 python3 -B lift.py
 python3 -B repeat.py
 \end{verbatim}
-The first two checks use different chain tests. The first reads the certificate directly. The second rebuilds the family from the three input lists. For block sizes $2,3,4,5$ the audit checks $3990$, $8086$, $16278$ and $32662$ insertions. The last two commands must each report zero candidates at $s=5$. The enumerators differ, but both use the same reconstruction code. Rechecking survivors cannot by itself establish search completeness.
+The first two checks use different chain tests. The first reads the certificate directly. The second rebuilds the family from the three input lists. For block sizes $2,3,4,5$ the audit checks $3990$, $8086$, $16278$ and $32662$ insertions. The last two commands must each report zero candidates at $s=5$. The enumerators differ, but both use the same reconstruction code. Run \texttt{python3 -B replay.py} to repeat Step 3 using the archived graph logs and the same low-degree seeds. This implementation enumerates transversals by subset size. For the two inputs it restores respectively $(4,55,2,0)$ and $(4,36,1,0)$ labelled families before union with the seeds. Agreement does not certify completeness.
 \sub{Provenance and limitations}
-Lucca Jordão Chaves selected the problem and directed the investigation. GPT 6.3 Astra assisted with the mathematical formulation, development of the proofs and construction of the 106-member family. It also wrote the software, ran the checks and drafted the manuscript. The heuristic search in \texttt{augment.cpp} is not used to prove optimality. A preliminary candidate of size 98 failed the distinctness test and was discarded. The two implementations are not independent human reviews. The Lean development in [3] has not been replayed here. Independent human verification and a broader literature review remain pending.
+Lucca Jordão Chaves selected the problem and directed the investigation. GPT 6.3 Astra assisted with the mathematical formulation, development of the proofs and construction of the 106-member family. It also wrote the software, ran the checks and drafted the manuscript. The heuristic search in \texttt{augment.cpp} is not used to prove optimality. A preliminary candidate of size 98 failed the distinctness test and was discarded. The two implementations are not independent human reviews. Lean 4.12.0 checks the 106 masks, their layer order and all 4096 insertion tests at $n=12$ via \texttt{native\_decide}, counting existing members as automatic passes. This does not formalize the general theorem. The Lean development in [3] has not been replayed here. Independent human verification and a broader literature review remain pending.
 \sub{References}
 {\small
 [1] F. Charton, J. S. Ellenberg, A. Z. Wagner and G. Williamson.
 \emph{PatternBoost: Constructions in Mathematics with a Little Help from AI}. \href{https://arxiv.org/abs/2411.00566v1}{arXiv:2411.00566v1}, Appendix C (2024).\par
 [2] N. Morrison, J. A. Noel and A. Scott. \emph{On Saturated $k$-Sperner Systems}. \href{https://arxiv.org/abs/1402.5646}{arXiv:1402.5646}, Lemma 18 and Remark 19 (2014).\par
 [3] J. Chen. \emph{The exact saturated 6- and 7-Sperner numbers}.
-\href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/Problems/P0054/paper/manuscript/main.tex}{Manuscript} and \href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/AiMathLab/P0054MiddleSixteenClosed.lean}{Lean theorem on total 16}, revision \texttt{20b4611}.\par
-[4] R. R. Martin and N. Veldt. \emph{Saturation of $k$-chains in the Boolean lattice}. \href{https://arxiv.org/abs/2402.14113}{arXiv:2402.14113} (2024).\par
-[5] N. Morrison, J. Noel and A. Scott. \href{https://www.openproblemgarden.org/op/saturated_k_sperner_systems_of_minimum_size}{\emph{Saturated $k$-Sperner Systems of Minimum Size}}. Open Problem Garden (2014).\par}
+\href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/Problems/P0054/paper/manuscript/main.tex}{Manuscript} and \href{https://github.com/lailai0916/saturated-sperner-6-7/blob/20b4611507860f5539997dbed97a615d05be72f6/AiMathLab/P0054MiddleSixteenClosed.lean}{Lean theorem on total 16}, revision \texttt{20b4611}. Archive v1.1.2, \href{https://doi.org/10.5281/zenodo.21770438}{doi:10.5281/zenodo.21770438}.\par
+[4] R. R. Martin and N. Veldt. \emph{Saturation of $k$-chains in the Boolean lattice}. \emph{Electronic Journal of Combinatorics} 32(1), P1.55 (2025). \href{https://doi.org/10.37236/12910}{doi:10.37236/12910}.\par
+[5] N. Morrison, J. Noel and A. Scott. \href{https://www.openproblemgarden.org/op/saturated_k_sperner_systems_of_minimum_size}{\emph{Saturated $k$-Sperner Systems of Minimum Size}}. Open Problem Garden (2014).\par
+[6] D. Gerbner, B. Keszegh, N. Lemons, D. Pálvölgyi, C. Palmer and B. Patkós. \emph{Saturating Sperner families}. \href{https://arxiv.org/abs/1105.4453}{arXiv:1105.4453} (2011).\par}
 \end{document}
