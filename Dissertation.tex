@@ -3,11 +3,11 @@
 \geometry{left=26mm,right=26mm,top=25mm,bottom=25mm,headheight=15pt}
 \definecolor{ink}{HTML}{162F48}
 \definecolor{sea}{HTML}{006E70}
-\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Lucca Jordão Chaves},pdftitle={The minimum size of a saturated 8-Sperner family}}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdfauthor={Lucca Jordão Chaves},pdftitle={The minimum size of a saturated 8-Sperner family — The stabilized value 102}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\color{ink}EXTREMAL SET THEORY}
 \fancyhead[R]{\small\sffamily\color{sea}Saturated 8-Sperner families}
-\fancyfoot[L]{\small\sffamily\color{ink}Draft for mathematical review\quad\textperiodcentered\quad 29 December 2026}
+\fancyfoot[L]{\small\sffamily\color{ink}Draft for mathematical review\quad\textperiodcentered\quad 1 January 2027}
 \fancyfoot[R]{\sffamily\color{sea}\thepage}
 \setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
 \newcommand{\topic}[2]{\clearpage{\sffamily\bfseries\color{sea}#1\par}\vspace{2mm}{\LARGE\sffamily\bfseries\color{ink}#2\par}\medskip}
@@ -17,7 +17,7 @@
 \newcommand{\B}{\mathcal B}
 \newcommand{\A}{\mathcal A}
 \newcommand{\N}{\mathcal N}
-\raggedbottom
+\raggedbottom\setlength{\emergencystretch}{2em}
 \begin{document}
 
 \newcommand{\chapterpage}[1]{\clearpage\section{#1}}
@@ -31,26 +31,26 @@
 \par\vspace{22mm}
 {\fontsize{27}{33}\selectfont\sffamily\bfseries\color{ink}The minimum size of a saturated\\8-Sperner family\par}
 \vspace{4mm}
-{\Large\color{sea}A construction with 106 sets and a\\computer-assisted lower bound\par}
+{\Large\color{sea}The stabilized value $\sat(8)=102$\\A computer-assisted proof for review\par}
 \vspace{9mm}
 {\Large\sffamily\color{ink}Lucca Jordão Chaves\par}
 {\small With assistance from GPT 6.3 Astra in formulating and developing the arguments, constructing the family and preparing the manuscript.\par}
 \vspace{7mm}
 \hrule\medskip
-\textbf{Abstract.} How small can a family of subsets be if it contains no strictly increasing chain of nine sets, yet adding any missing set creates such a chain? We construct a family of size 106 for every ground set of size at least twelve. The construction uses ten distinguished points, two disjoint four-cycles and an involution. We give a direct proof of saturation by classifying the minimal transversals of eight four-element sets. Composition yields $\sat(k)\le 53^{k/6}$ for every positive $k$, independently of the lower bound.
+\textbf{Abstract.} A saturated 8-Sperner family has no chain of nine sets, yet adjoining any missing set creates one. We present a computer-assisted proof that the eventual minimum cardinality is 102. For the upper bound we give an explicit family on a nine-point core, valid for every $n\ge10$. For the lower bound the canonical layers reduce the problem to pairs of mutual blockers. The six outer layers cost at least 50. Each middle layer costs at least 25, but equality forces a particular configuration on twelve points.
 
-For sufficiently large ground sets, a separate argument gives a proposed lower bound of 90. Its main steps are a reduction to pairs of blockers, two enumerations of multigraphs and a reconstruction by point deletion. These computations and the external classification they use require independent review. The two central layers account for the remaining difference of sixteen sets.
+We exclude adjacent costs $25+25$ by a counting argument and $25+26$ by a finite search over necessary triples. Thus the middle layers together cost at least 52. The conclusion depends on the completeness of the enumerations described here and in the accompanying archive. A second construction gives $\limsup_{k\to\infty}k^{-1}\log_2\sat(k)\le0.944662381$.
 
 \medskip\textbf{Keywords.} Boolean lattice, saturated family, extremal set theory, minimal transversal, edge cover.
 \vfill
-{\sffamily\color{ink}University review draft \quad / \quad 29 December 2026\par}
+{\sffamily\color{ink}Expanded university review draft \quad / \quad 1 January 2027\par}
 \clearpage
 \tableofcontents
 \vfill
 \sub{How to read the two arguments}
-Sections 1--6 develop the construction without requiring any software. Section 7 starts the lower bound from a general saturated family, independently of the form of our example. Sections 8--11 specify the finite cases and their enumeration. Section 12 separates the conclusions from the unresolved compatibility question.
+Sections 1--6 trace the original 106-set construction. Sections 7--11 derive necessary conditions for any minimizer. For the new upper certificate go directly to Section 12. Sections 13--17 establish the lower bound, with the final deduction in Section 17. Section 18 gives the independent asymptotic consequence.
 
-The appendix gives the verification commands. The upper certificate can be checked with Python alone. The lower-bound computations also require a C++17 compiler.
+The appendix gives the verification commands and a guide to the proof dependencies. The upper certificate can be checked with Python alone. The lower-bound computations also require a C++17 compiler.
 \chapterpage{Introduction and research question}
 Suppose that every subset of a finite ground set is available to us. We want to choose a collection in which no nine sets sit inside one another in strict succession. There are many ways to achieve this. The empty collection is one. The problem becomes more restrictive when we insist that \emph{every} further choice creates a forbidden chain.
 
@@ -69,7 +69,38 @@ The question is a finite-parameter instance of a broader investigation into the 
 \sub{Two different proof obligations}
 An upper bound needs one explicit saturated family. A lower bound must constrain every saturated family, including ones that share none of the visible symmetries of the proposed example. We therefore keep the two arguments separate.
 
-Our main results give the interval $90\le\sat(8)\le106$, subject to the computational checks specified below. The upper bound holds already for every $n\ge12$. The lower bound concerns the eventual value. The distinction is essential because its proof uses a large homogeneous block obtained by a counting argument.
+\claim{Main theorem (computer-assisted)}{For all sufficiently large $n$, $\sat(n,8)=102$.}
+The upper bound holds for every $n\ge10$. The lower bound uses a large class of points with identical incidences. The proof relies on the finite classifications specified below. In particular it does not establish the first $n$ for which equality persists.
+
+\sub{How the estimates fit together}
+Write the canonical layer ranks as $0,\ldots,7$. An internal layer of
+rank $i$ yields a mutually blocking pair $(R_i,Q_i)$ with minimum
+set sizes at least $i$ and $7-i$, respectively. Its cardinality in
+the original family is $|R_i|+|Q_i|$ because one side avoids the
+homogeneous block and the other contains it.
+\[
+\begin{array}{c|cccccccc}
+i & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7\\\hline
+\text{individual lower bound} & 1 & 7 & 17 & 25 & 25 & 17 & 7 & 1
+\end{array}
+\]
+The outer six entries sum to $50$. Consider the two middle sizes
+in increasing order, $u\le v$. If $u\ge26$, then $u+v\ge52$.
+If $u=25$, uniqueness fixes its blocker configuration and adjacency
+forces nine triples in the neighboring pair. Lemma~6 rules out
+$v=25$ and Proposition~4 rules out $v=26$. Thus $v\ge27$ and again
+$u+v\ge52$. This gives the lower bound $50+52=102$.
+The construction gives $102$ with both middle sizes equal to $26$.
+
+\sub{Scope of the computational evidence}
+The upper bound is a finite certificate followed by an extension
+argument on the homogeneous block. For the lower bound, the output
+of a search is used together with the argument that its branches
+cover every admissible configuration. The local classifications,
+the cost-$25$ equality structure and the adjacency exclusion are
+separate obligations. The appendix distinguishes checks on stored
+records from commands that regenerate the searches.
+
 \chapterpage{Earlier results and the course of the investigation}
 Gerbner et al. [6] give general bounds. Morrison, Noel and Scott [2] developed a method for assembling saturated systems from layers and composing smaller constructions. Martin and Veldt [4] gave a 56-member example for seven layers. Chen [3] reports the exact eventual values 30 and 55 for six and seven layers. For eight layers, Charton, Ellenberg, Wagner and Williamson [1, Appendix C] give an explicit family of size 108.
 
@@ -86,14 +117,15 @@ Step in the investigation & $u$ & $v$ & Total\\\midrule
 Point deletion and the Fano case &14&18&80\\
 Exclusion of the first equality cases &15&19&84\\
 Uniformity and the central classification &16&20&88\\
-Reconstruction with one extra member &17&20&90\\\bottomrule
+Reconstruction with one extra member &17&20&90\\
+Exact local minima &17&25&100\\\bottomrule
 \end{tabular}
 \end{center}
-These are stages of the present investigation. The proof below goes directly to the strongest estimates, without assuming the intermediate calculations.
+The last line treats the two middle layers separately. Their joint contribution is two larger, as Sections 14--17 show.
 \sub{How the construction changed}
 The local value 17 suggested a graph with nine edges and eight minimal vertex covers. This graph fixes the second layer, and complementation fixes its counterpart. The search then had to connect those layers through two compatible middle families.
 
-We examined families of four-element sets and permutations exchanging the two halves. One candidate of apparent size 98 contained repetitions and was discarded. The surviving example has size 106. Sections 4 and 5 explain why it works without assuming anything about the search procedure or the completeness of the candidate list.
+An apparent 98-set candidate contained repetitions. The first verified example had 106 members. Sections 4--6 explain it directly. Further searches gave 103 members, then 102 by joining two layers of cost 26. The latter choice is optimal even though neither layer minimizes its cost in isolation.
 \chapterpage{Blockers and a criterion for saturation}
 A \emph{clutter}, or antichain, is a family in which distinct sets are incomparable. For a nonempty clutter $R$ of nonempty subsets of a finite set $C$, a \emph{transversal} is a set meeting every member of $R$. Its \emph{blocker} $b(R)$ consists of the inclusion-minimal transversals. A minimal transversal need not have minimum cardinality.
 
@@ -214,7 +246,7 @@ since $6/7<\alpha<1$. For $k=1$ a single empty set suffices. Thus for all positi
 \]
 This improves the $0.04085$ reported for the 108-set construction in [1, Sec. 4.3]. We make no claim of optimality or priority.
 \chapterpage{Canonical layers in an arbitrary family}
-\claim{Theorem 2 (computer-assisted)}{For all sufficiently large $n$, every saturated 8-Sperner family on $n$ points has at least 90 members, subject to the finite checks and the classification in [3].}
+\claim{Theorem 2 (preliminary lower bound)}{For sufficiently large $n$, the calculations through Section 11 give $\sat(n,8)\ge90$. Sections 13--17 strengthen this bound to 102.}
 We detail the canonical reduction of Chen [3] to explain why the special form used in our example leads to necessary numerical conditions for an arbitrary minimizer.
 \sub{Step 1. Find indistinguishable points}
 Let $n\ge3\cdot2^{106}$ and choose a minimum family $\F$. By Theorem 1, $|\F|\le106$. Assign to each point $x$ the signature $\{F\in\F:x\in F\}$. There are at most $2^{106}$ signatures, so one class $H$ contains at least three points. Each member contains $H$ or avoids it. Set $U=X\setminus H$.
@@ -227,7 +259,7 @@ For row $i$, let $R_i$ consist of its small members and $Q_i$ of the complements
 
 Both alternatives cannot occur, by the antichain property. Thus $Y$ hits $Q_i$ precisely when it contains a member of $R_i$. Taking minimal elements gives mutual blockers. In an internal row neither side can be empty, since that would force the row to be $\{\varnothing\}$ or $\{X\}$, which can occur only at an endpoint.
 
-Every small member has at least $i$ points by its chain below. Every member also has a chain through all higher rows: in the next row, the mixed-set argument above gives comparability with its core trace, hence with the original member, and the row indices force upward inclusion. Iterating gives $|B|\ge7-i$ for every $B\in Q_i$.
+Every small member of row $i$ has at least $i$ points by its chain below. Each internal row is maximal by Lemma 2. The first and last rows are maximal as well, since the blocker argument gives either the same description or a singleton endpoint. A member of row $i$ is comparable to some member of row $i+1$ by maximality. The rank order forces strict upward inclusion. Iteration yields $|B|\ge7-i$ for every $B\in Q_i$. Thus the canonical reduction applies without assuming that the example and the minimizer have the same core.
 \chapterpage{From blockers to a finite problem}
 \sub{Local parameters and private witnesses}
 A \emph{clutter} is a family in which no member properly contains another. Call two nonempty clutters $R,Q$ on a common finite universe admissible for $(r,s)$ if $Q=b(R)$, $R=b(Q)$, and their respective minimum member sizes are at least $r$ and $s$. Define
@@ -359,41 +391,354 @@ It must be minimal since all members of $R$ have size at least three.
 This gives at least $|B||C|\ge16$ distinct members of $R$ containing
 $x$, contradicting $d=3$. Therefore $m(3,4)\ge20$.\done
 
-\chapterpage{Putting the bounds together}
-\sub{Proof of Theorem 2}
-Section 7 gives eight nonempty canonical layers. In each internal row the two clutters have minimum member sizes $i$ and $7-i$ or larger. The two extreme rows contribute at least two members in total. Symmetry of the local parameter and the two propositions give
-\begin{align*}
-|\F|&\ge 2+\sum_{i=1}^{6}m(i,7-i)\\
-    &=2+2m(1,6)+2m(2,5)+2m(3,4)\\
-    &\ge 2+2\cdot7+2\cdot17+2\cdot20=90.
-\end{align*}
-This proves the asserted lower estimate. Theorem 1 provides the upper bound, so the proposed interval for the stable value is
-\[
-                   \boxed{90\le\sat(8)\le106.}
-\]\hfill$\square$
-\sub{Where the gap remains}
-\begin{center}
-\renewcommand{\arraystretch}{1.23}
-\begin{tabular}{lrrrrrrrrr}
-\toprule
-Layer $i$ &0&1&2&3&4&5&6&7&Total\\\midrule
-Proposed lower bounds &1&7&17&20&20&17&7&1&90\\
-Construction &1&7&17&28&28&17&7&1&106\\
-\textcolor{sea}{Difference}&0&0&0&8&8&0&0&0&16\\\bottomrule
+Adding the eight row bounds now gives $2(1+7+17+20)=90$, as asserted in Theorem 2.
+\chapterpage{A saturated family with 102 members}
+\claim{Theorem 3}{For every $n\ge10$, $\sat(n,8)\le102$.}
+\pf Fix $C=\{0,\ldots,8\}$ and put $H=X\setminus C$. Here a decimal integer $m$ denotes the set of positions of its binary ones. For example, $13$ denotes $\{0,2,3\}$. This convention supersedes the point strings of Sections 4--6. In row $i$ take the sets in $A_i$ and the complements in $X$ of the sets in $B_i$. A dash means an empty list. The mask zero represents the empty set.
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule $i$ & $A_i$ & $B_i$\\\midrule
+0 & 0 & ---\\
+1 & 2 16 32 64 128 256 & 498\\
+2 & 3 17 36 40 72 96 132 136 192 258 272 & 94 186 242 333 425 481\\
+3 & 7 11 19 25 37 76 112 148 & 77 78 92 113 114 149 150\\
+ & 168 193 280 292 448 & 156 169 170 281 293 449\\
+4 & 78 114 150 170 232 240 281 & 25 37 76 112 148 168 193\\
+ & 293 332 368 404 424 449 & 280 290 292 322 386 448\\
+5 & 158 206 242 285 333 369 & 3 20 24 36 40 68 72 80 129 258 384\\
+6 & 159 & 1 2 4 8 16 128\\
+7 & --- & 0\\\bottomrule
 \end{tabular}
 \end{center}
-The six outer bounds are achieved simultaneously. The two central layers account for the entire gap. It remains open in this analysis whether a central layer of size 20 can occur, even before imposing compatibility with its neighbors.
+There are 51 entries of each kind. The row sizes are $(1,7,17,26,26,17,7,1)$. We give a finite check that also verifies distinctness.
 
-\sub{What would settle the question?}
-A family of size 90 would have to achieve every one of the local lower bounds. In particular, it would exhibit a pair of total 20 for $(3,4)$ and another for $(4,3)$. Even if both existed, they would have to fit between neighboring layers on a common ground set. Local minimization alone cannot certify such compatibility.
+\sub{Step 1. Test chains at two sizes}
+For a listed member $Y$, let $L(Y)$ and $U(Y)$ be the maximum lengths of chains ending and starting at $Y$, respectively. Compute
+\[
+ L(Y)=1+\max_{Z\in\F,\ Z\subsetneq Y}L(Z),\qquad
+ U(Y)=1+\max_{Z\in\F,\ Y\subsetneq Z}U(Z)
+\]
+with empty maxima zero. Removing the last or first term proves the recurrences by induction. For each missing $T$ concatenate the longest chain strictly below $T$, then $T$, then the longest chain strictly above it. All comparisons are strict, so the resulting length is exactly the maximum through $T$.
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule $n$ & Distinct sets & Height & Missing sets & Length nine\\\midrule
+10 & 102 & 8 & 922 & 922\\
+11 & 102 & 8 & 1,946 & 1,946\\\bottomrule
+\end{tabular}
+\end{center}
+\sub{Step 2. Extend the certificate}
+For $|H|\ge2$ replace $H$ by two points. For a missing set keep its core trace and represent its intersection with $H$ by the empty set, one point or both points according as it is empty, proper nonempty or full. Every listed member avoids or contains $H$. Thus all its comparisons with the missing set, including equality, are preserved. The witness chain at $n=11$ lifts back. This also preserves the height and the number of listed members.\done
 
-An exclusion of total 20 for arbitrary $(3,4)$ pairs would immediately increase the global lower estimate by two, since the dual layer would also require at least 21 members. Conversely, a smaller construction could use larger outer layers if the savings in the middle more than compensated. Restricting the search to our particular ten-point core would miss that possibility.
+\chapterpage{The exact cost of a middle layer}
+\claim{Proposition 3 (computer-assisted)}{The minimum $m(3,4)$ is 25. Up to relabelling and unused points, the minimizing pair is unique.}
+\sub{Step 1. Attainment}
+Take six disjoint pairs $A_1,A_2,A_3,B_1,B_2,B_3$. In each block of three pairs take the eight triples choosing one point from each pair. Write $R_*$ for the resulting sixteen triples. A set hits every triple in one block precisely when it contains an entire pair in that block. Otherwise choosing one omitted point per pair produces a missed triple. Minimality now gives
+\[
+ D_*=b(R_*)=\{A_i\cup B_j:1\le i,j\le3\}.
+\]
+Thus $|R_*|+|D_*|=16+9=25$. The rest of the proposition is a finite classification. We specify the reduction and the computational inputs separately.
 
-The proof of the upper bound stands independently of these questions. The lower estimate should be reviewed first at the completeness of the two finite searches and the point reconstruction in Section 11.
+\sub{Step 2. Deletion cost and the inverse operation}
+For a pair $(R,Q)$ of total $T$ choose $x$ of degree $d\ge2$ in $R$. Write $P$ for the members avoiding $x$, $K=b(P)$ and $\ell=|Q|-|K|$. Lemma 4 gives the residual total $t=T-d-\ell$. Maximize $C=d+\ell$, breaking ties by larger $d$. Every degree in $R$ is at most $C$.
+
+A projected member from a set containing $x$ cannot be discarded. A smaller projection would contradict incomparability in $Q$. Mark the elements of $K$ that receive $x$ and leave the others unchanged. All triples must be marked. Each of the $\ell$ extra members $E$ avoiding $x$ contains a marked projection and no unmarked one. Let $I$ be the intersection of the marked projections it contains. For $p\in E\setminus I$, a private witness meeting $E$ only at $p$ cannot be in $P$, since it would miss a marked projection omitting $p$. Distinct $p$ require distinct witnesses. Hence
+\[
+                 |E\setminus I|\le d.
+\]
+In particular all extra members together use at most $d\ell$ points outside the old support. A new point must occur in an extra because it occurs in no projection in $K$.
+
+\sub{Step 3. Recover the deleted sets}
+Let $W$ consist of the unmarked members and all extras. Each member of $P$ hits $W$. If $Y\in b(W)$ contains no member of $P$, then it misses a member of $K$ by Lemma 1. That member must be marked. Consequently $Y\cup\{x\}$ is minimal for $Q$, with $x$ necessary and the other points witnessed in $W$. Conversely removing $x$ from any member of $R$ through $x$ gives such a $Y$. A member of $b(W)$ containing a member of $P$ equals it. This proves the reconstruction formula and the useful bound $|b(W)|\le |R|$.
+
+\clearpage
+\sub{Step 4. Enumerate the residual pairs}
+Orient a $(3,3)$ pair by its smaller side of size $a$. If every point occurs at most twice, use the incidence multigraph of Section 9. Otherwise delete a point of maximum degree $\delta\ge3$. There remain $j=a-\delta$ sets, without a common point since that point and the deleted one would form a transversal of size two. Encode each remaining point by its nonempty proper subset of the $j$ row indices.
+
+Restrict first to a minimal support preserving at least three points in every row. Each retained column touches a row of size three, so there are at most $3j$ retained columns. Enumerate these columns by filling a deficient row. Then restore columns. Every old minimal transversal remains minimal since its intersections with the rows are unchanged. In a given row the points still lacking private witnesses require distinct future transversals. This bounds the search even when a new column creates no immediate transversal. Permutations of rows and of columns with identical incidences give the same pair.
+\begin{center}
+\begin{tabular}{lrp{72mm}}
+\toprule Residual total & Classes & Source of the computation\\\midrule
+$\le16$ & 1 & Fano at 14, also re-enumerated in \texttt{Exact8}\\
+17 & 8 & \texttt{M34-22}, both orientations used on lifting\\
+18 & 209 & \texttt{M34-22}, equal sides identified under exchange\\
+19 & 6,301 & \texttt{M34-23}, checked by recomputing blockers\\\bottomrule
+\end{tabular}
+\end{center}
+For the first line the external lemma of Section 11 can be replaced by the separate calculation in \texttt{Exact8}. At total at most 16 the smaller side has at most eight members. The maximum-degree deletion leaves two to five rows. The respective counts of reduced and restored inputs are 1, 28, 307 and 341. Two reconstruction procedures with shared inputs return only the Fano pair. This alternative is also computational.
+
+\sub{Step 5. The low-cost case}
+In a minimizing pair a four-element transversal exists. Otherwise deletion gives a smaller admissible pair. If $C\le3$, classify the members of $R$ by intersection with a four-element transversal $B$. A private member meets $B$ in one label, a mixed member in at least two. The low-cost argument in \texttt{M34-22} and \texttt{M34-23/analytic.md} rules out just one private member at a label and a further common point of its private members. With $k$ groups of three private members and $m$ mixed members this gives
+\[
+             |R|=8+k+m,\qquad 2m\le4-k.
+\]
+For each mixed member reserve two of its labels. Remove a nonempty subset $J$ of labels containing no reserved pair. A minimal transversal $Y$ of the private groups in $J$ after erasing their labels extends to a transversal $Y\cup(B\setminus J)$. Every point of $Y$ remains necessary, so $|Y|\ge|J|$. Distinct outside traces require distinct blockers. The private-group tests in the supplement apply these restrictions and complete this branch.
+
+\clearpage
+\sub{Step 6. The extension tests}
+The following computations are inputs to the proof. Their scope matters because some catalogues are filtered for a specified extension problem. For totals through 22 the deletion and private-group tests are given in \texttt{M34-22}. For $23\le T\le25$ the Fano case is treated in \texttt{M34-23/analytic.md}. Once $C\ge4$, the remaining totals satisfy $17\le t\le T-4$.
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule $T$ & Residual totals after Fano & Outcome of reconstruction\\\midrule
+23 & 17--19 & No extension\\
+24 & 17--19 and 20 & No extension\\
+25 & 17--19, 20 and 21 & One isomorphism type\\\bottomrule
+\end{tabular}
+\end{center}
+For $T=24,t=20$ the maximum cost is four. A triple in $K$ must receive $x$. If triples $Y,Z$ satisfy $Z\setminus Y=\{p\}$, then projecting away $p$ discards the lift of $Y$. Count each such $Y$ only once per $p$. If there are $l_p$ such forced losses, the degree of $p$ in $P$ is at most $\max(1,4-l_p)$. The exception for degree one follows from the definition of $C$. This test and the required number of sets of size at least four leave 497 representatives in the filtered catalogue and 16 orientations after the full triple test. A second lifting check examines $6570+301+4$ cases for degrees two, three and four. None extends.
+
+For $T=25$ the search uses the same argument with $C=25-t$. Totals 20 and 21 are handled separately. For smaller sides of size at most six there are 76 and 431 classes respectively. For size seven there are 2,010 and 8,589. For sizes eight to ten the filtered catalogues have 10,463 and 1,909 representatives. The lifting test gives a single output at 21, isomorphic to the pair in Step 1. For totals 17--19 the reconstruction separates degree two, at most three losses, and the remaining higher-degree cases. The detailed divisions and degree filters appear in \texttt{M34-24/CLASSIFICACAO.md}. Taken together these computations prove Proposition 3 subject to the exhaustiveness of the listed searches.\done
+
+\sub{Why a second classification is needed}
+Proposition 3 and the outer estimates give $2(1+7+17+25)=100$. This sum has forgotten which sets occur in adjacent rows. The next step recovers enough of their incidences to increase the lower bound by two.
+
+\chapterpage{The nine necessary triples}
+Orient each central pair with minimum sizes three and four. This reverses the roles of the two sides in row four. Complementing the entire family reverses the rows, so we may place the cost-25 pair in row three. Denote its two sides by $(R_*,D_*)$ and the other oriented pair by $(U,V)$. Thus the actual rows are
+\[
+         R_*\cup D(D_*),\qquad V\cup D(U),
+\]
+where $D$ takes complements in $X$ as in Section 3. Every large member in row three has a strict successor in row four. That successor is large, hence
+\[
+ \text{for each } i,j\text{ there exists } S_{ij}\in U
+       \text{ with } S_{ij}\subsetneq A_i\cup B_j .
+\]
+Since the right side has four points, every $S_{ij}$ is a triple. Two cells meet in at most two points, so the nine chosen triples are distinct. Write $S=\{S_{ij}\}$ and call this condition the grid condition. Any set hitting $S$ hits $D_*$ and hence contains a member of $R_*$. For members of $V$ this containment is strict by size.
+
+\claim{Lemma 6}{Two adjacent middle layers cannot both have cost 25.}
+\pf Assume both have the form of Proposition 3. If one of the six pairs of the first configuration lies inside a block of the second, it misses some coordinate pair of that block. The opposite block of the second configuration receives at most two points from each cell using the fixed pair. Thus all three opposite pairs of the first configuration must meet the missed coordinate pair. Three disjoint pairs cannot all meet a two-point set. Consequently no pair of the first configuration lies inside either block of the second. Each cell then has at most two points in each block, so contains none of its triples. This argument permits points outside the other support.\done
+
+\sub{A finite list independent of the ground set}
+In each cell omit one of four points. The $4^9$ choices yield 170 representatives after permuting the pairs within each block, interchanging the blocks and swapping the points of each pair. The generator \texttt{seeds.cpp} marks every image of each new nine-triple family and skips marked families. Only the chosen triples need be fixed. Points of the twelve absent from $S$ impose no additional incidence restrictions on $U$.
+
+\claim{Computational lemma 7}{If $|U|+|V|=26$ and the grid condition holds, then $|U|\ge13$.}
+\pf The search in \texttt{Exact8} allows up to three members beyond $S$. For zero, one and two additional members the minimum totals found are 42, 33 and 30. With three additional members the search excludes $|V|\le15$, which includes the required value 14. We describe the coverage argument next.
+
+\clearpage
+\sub{Why points outside the grid are included}
+For each additional member first choose its intersection with the support of $S$. No trace can contain a chosen triple. A point outside the support is described by a nonempty subset of the additional members. With two additional members the possible patterns are first only, second only and both. Once their common multiplicity is fixed, take the smallest exclusive multiplicities ensuring size at least three and incomparability. More than three common points are unnecessary for these two conditions. Deleting redundant columns cannot create a new minimal transversal on retained points, since all its intersections with the indexed rows are unchanged.
+
+With three additional members there are seven patterns. Every size deficiency can be remedied by a column meeting that row, and every directed inclusion by a column meeting the first row alone of the two. Branch over all patterns that repair one chosen deficiency. Neither a repaired inclusion nor a repaired unit of size deficit can recur. There are initially at most nine size units and six directed inclusions. No other new column is needed to find the smallest blocker. In particular a transversal of size less than four in the restricted family would still be a transversal after restoration. Minimal transversals already meeting the trace of the last row also persist when its trace is enlarged. The computation \texttt{opt.cpp} records zero successes for every representative in \texttt{three-full.log}.\done
+
+\claim{Lemma 8}{Under the hypotheses of Lemma 7, every active point belongs to a triple of $U$. Every active point outside the support of $S$ belongs to a four-element member of $V$.}
+\pf If $y$ belongs to no triple, project $U$ off $y$ and keep the minimal images. On the other side delete all members through $y$. The minimum sizes remain at least three and four. The nine triples survive because no image has size below three. The new cost is at most 25, contrary to Proposition 3 and Lemma 6. For the second assertion delete the members of $U$ through $y$ and project $V$. The grid survives and the absence of a four-element member through $y$ preserves the minimum size four. The same contradiction applies.\done
+
+\sub{The next split}
+Some member of $V$ has size four. Otherwise deleting a point of degree at least two in $U$ gives a pair of cost at most 24 with the original minimum sizes. Such a point exists since disjoint members of $U$ would give at least $3^{13}$ minimal transversals. A four-element member covers at least thirteen members of $U$, so some point has degree at least four. Choose a point of maximum deletion cost $C$ among degrees at least two, breaking ties by largest degree $d$. Thus $C\ge4$. In the next section we show that $C\le5$.
+
+\chapterpage{Eliminating high deletion costs}
+\claim{Computational lemma 9}{A cost-26 pair satisfying the grid condition has maximum point degree at most five in $U$.}
+\pf Delete the chosen point $x$ from consideration as in Section 13. Write $P$ for the members of $U$ avoiding $x$, $K=b(P)$ and $t=26-C$. For $C\ge10$ the only possible residual pair is Fano. Each of its seven lines must receive $x$. The remaining members of $V$ contain Fano lines. They intersect pairwise and have no common point, since such a point and $x$ would hit $V$. For $d\le4$ enumerate the traces of the $d$ members through $x$ after erasing $x$. For $d\ge5$ enumerate instead the $12-d$ remaining members of $V$. The support restriction and restoration tests in \texttt{Cost26} give thirteen Fano-branch types. None satisfies the grid.
+
+\sub{Step 1. Keep a necessary rectangle}
+For $7\le C\le9$ the residual totals are 17, 18 and 19. Relabel so that $x$ is absent from $A_1,A_2$ and all the $B_j$. The six cells on these five pairs must already contain triples of $P$. To test this, join two disjoint pairs if their union contains a triple of $P$. Seek two disjoint pairs with three mutually disjoint common neighbors. Each pair uses at least one active point, so five unused positions suffice. A positive test still requires reconstruction.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule $t$ & Unoriented catalogue & Passing orientations with multiplicity\\\midrule
+17 & 8 & 7\\
+18 & 209 & 167\\
+19 & 6,301 & 3,038\\\bottomrule
+\end{tabular}
+\end{center}
+\sub{Step 2. Complete the missing members}
+For $\ell\le3$ use the marked projections of Section 13. The five returned records fail the full grid test. Degree nine is also checked without the size restriction on $W$ below. For $d=2$ assign each outside point to the first new member only, the second only or both. The multiplicities are bounded by the number of available private witnesses. This separate test on the original catalogues returns no records.
+
+For $\ell\ge4$ and $d\ge3$ we have $3\le d\le5$. The selected residual supports have at most eleven points. If $x$ is external to the grid, all nine chosen triples lie in $P$ and an unused grid position can be occupied by $x$. Write $A_3=\{x,z\}$. Whenever $\{z\}\cup B_j$ is absent from $P$, a member through $x$ must use one of the three pairs of that set. Enumerate these obligations, then all free column incidences. A point outside the old support must still be able to lie in a triple by Lemma 8. No completion survives. As a control the degree-three search without the prescribed pairs gives 24 records, all failing the grid.
+
+\clearpage
+\sub{Step 3. Bounds on the number of avoiding members}
+Put $W=\{Y\in V:x\notin Y\}$ and $h=|W|$. Section 13 gives $|b(W)|\le |U|$. There is no common point of $W$, and each pair hitting $W$ gives a triple through $x$. Two disjoint members give at least sixteen such pairs. For three members, restrict each to four points. If at least three points occur twice, each of three such points gives four pairs, with at most three double counts. With at most two double points, counting the pairs and the choices of one single point per row gives at least 24 minimal transversals. Thus $h\ge4$ when $d\le8$.
+
+For four and five rows restrict to a support minimal subject to row sizes at least four. Each retained point touches a row of size four, so at most $4h$ points remain. The program \texttt{five.cpp} fills the first deficient row in order of incidence masks, retaining a witness of size at most four for each selected column. The following minima are lower bounds after restoration.
+\begin{center}
+\begin{tabular}{crr}
+\toprule $h$ & Maximum number of transversal pairs & Minimum $|b(W)|$\\\midrule
+4 & 4 & 22\\
+4 & 5 & 20\\
+5 & 3 & 21\\\bottomrule
+\end{tabular}
+\end{center}
+At least one member contains $x$, so $|U|\le25-h$. Hence $h\ge6$ for $d\le3$ and $h\ge5$ for $d=4$.
+
+\sub{Step 4. Residual total 20}
+Suppose $C=6$. Then $\ell=6-d$. At least $h-\ell$ members of $K$ have size at least four. This is at least two, and at least three when $|P|\le10$ since then $d\ge3$. Apply the forced-loss count of Section 13 with cap six. If a degree in $P$ is six, the tie rule forces $d=6$.
+
+Choose the smaller side of size $a$, preferring $P$ on ties. Up to seven use the 76 and 2,010 classes of Section 13. For $8\le a\le10$ the multigraph test leaves no maximum degree at most two. The maximum degree $\delta$ is at most six on $P$, and at most $a-2\le7$ on the opposite side when smaller. Indeed a point in all but one row would give a transversal of size two. Deleting such a maximum-degree point leaves $j=a-\delta\le7$ rows and a blocker of size $q\le20-a$. Thus $j+q\le17$. For $j=7$ one has $\delta=3$, so two points cannot cover all seven rows. The Fano and total-17 catalogues suffice. The smaller cases use the support enumeration of Section 13.
+
+\clearpage
+\sub{Step 5. Account for the entire residual search}
+The file \texttt{k20} contains 282,541 starting records. Let $m=20-j-\delta-q$ count the extra members in the inner reconstruction. The batches below are separated by their defining inequalities.
+\begin{center}\small
+\begin{tabular}{llr}
+\toprule Program & Range & Output records\\\midrule
+\texttt{res} & $j\le4$ & 283,040\\
+\texttt{byrow} & $j\ge5$, excluding the two cases below & 97,871\\
+\texttt{bycol} & $j\ge5,\ \delta=3,\ m\ge4$ & 20\\
+\texttt{cut} & $j\ge5,\ \delta=4,\ m\ge5$ & 8,296\\\bottomrule
+\end{tabular}
+\end{center}
+The last two programs fill the deleted members by columns. Each pair in the inner blocker must receive the deleted point. A blocker containing this point cannot witness any other element of a member through it. Thus the size of the remaining part of that member cannot exceed the opposite side size minus the number of forced pairs. Once the old columns are filled, any missing private witness requires a future transversal. Within a row these witnesses must be distinct.
+
+Deduplication gives 80,204 classes from the four batches. With the smaller cases included, 32,290 orientations pass the rectangle test. The degree, size and loss bounds leave 2,761 distinct inputs. Reconstructing at the original point $x$ yields one class up to isomorphism. It fails the grid test. This excludes $C=6$ and proves the lemma.\done
+
+\sub{What remains after deletion}
+The two possible residual totals are now 21 and 22. Enumerating every residual pair of these sizes would introduce numerous cases with no relevant grid. Instead we use the degree bound on $U$ to enumerate the opposite side $V$. This change of orientation is valid before any choice of an outer neighboring layer. In particular the next exclusion does not assume that either outer layer is optimal.
+
+\chapterpage{Enumeration from the opposite side}
+\claim{Proposition 4 (computer-assisted)}{No cost-26 pair of mutual blockers with minimum sizes three and four satisfies the grid condition.}
+\pf Write $v=|V|$, $u=26-v$ and $D=\max_y\deg_V(y)$. A four-element member of $V$ covers $U$. Lemmas 7 and 9 give $13\le u\le20$. By Lemma 8 every active point occurs in a triple of $U$. Such a triple covers all $v$ members, so
+\[
+ 6\le v\le13,\qquad D\ge\lceil v/3\rceil,\qquad
+ v-2D\le\deg_V(y)\le D.
+\]
+Choose $z$ attaining $D$. In this section $W$ consists of the $h=v-D$ members of $V$ avoiding $z$, and $K=b(W)$ has $q$ members. Apply Step 3 of Section 15 with the degree of $z$ in $U$ at most five. Thus $h\ge4$, and $h=4$ forces $u\ge20$, hence $v=6$ and $D=2$.
+
+\sub{Tests before reconstruction}
+Projecting $U$ off $z$ and taking minimal elements gives $K$. Thus $q\le u$ and the maximum degree in $K$ is at most five. Since $z$ occurs in a triple, $K$ contains at least one pair. Every pair must receive $z$, so there are at most five. At least $9-(u-q)$ members have size at most three, since each of the nine chosen triples either survives or uses one of the $u-q$ losses. For each point of degree at least two in $K$, its degree plus the projection losses already forced in $W$ cannot exceed five. These tests are necessary irrespective of the missing members through $z$.
+
+\begin{center}\small
+\begin{tabular}{cll}
+\toprule $h$ & Possible $(v,D)$ & Method\\\midrule
+4 & $(6,2)$ & Support and restoration\\
+5 & $(8,3),(9,4),(10,5),(11,6),(12,7),(13,8)$ & Support and restoration\\
+6 & $(9,3),(10,4),(11,5),(12,6),(13,7)$ & Support and restoration\\
+7 & $(11,4)$ & Direct grid search\\
+7 & $(12,5),(13,6)$ & Fixed transversal pair\\
+8 & $(12,4),(13,5)$ & Direct grid search\\\bottomrule
+\end{tabular}
+\end{center}
+The table follows by substituting $6\le v\le13$ in $\lceil v/3\rceil\le D\le v-4$ and applying the special case $h=4$. No assumption on the size of the underlying universe is used.
+
+\sub{Four to six rows}
+Use the support restriction of Section 15, then restore arbitrary columns respecting the degree bound. Reconstruct by adding the $D$ members through $z$ or marking the projections in $K$ as in Section 13 with the roles exchanged. Six records at $(12,6)$ reach the final grid test and all fail. The remaining cases with $h\le6$ produce no final records.
+
+\clearpage
+\sub{Seven rows with a fixed covering pair}
+For $(12,5)$ and $(13,6)$ fix two columns covering $W$. Keep both while restricting the remaining support minimally subject to row sizes at least four. Every other retained column touches a row of size four. Since each row already meets the fixed pair, at most $2+3\cdot7=23$ columns remain.
+
+Put the rows of size four first. All other rows must reach at least five. After ordering the fixed pair by decreasing degree, fill the first deficient row of the first group in nondecreasing order of the added masks. Within a block of rows having identical incidence prefixes, give the lower bits priority. To see that these rules preserve a representative, distinguish the current row and minimize the ordered mask sequence over permutations of the remaining interchangeable rows. A violation of bit priority would permit a swap decreasing the first affected mask, and reordering the masks in the current row could only decrease the sequence further.
+
+Every remaining column in the reduced support consumes at least one unit of the total deficit of the first group. If some other row cannot reach five within that many steps, reject the prefix. Old minimal transversals persist, and each missing private witness in a row uses a distinct future transversal. After restriction restore columns freely, up to the degree and blocker budgets. The fixed pair no longer needs to be distinguished for isomorphism testing.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Stage & $(12,5)$ & $(13,6)$\\\midrule
+Shared reduced supports & \multicolumn{2}{c}{16,618}\\
+Shared restored clutters & \multicolumn{2}{c}{40,223}\\
+After the necessary tests & 241 & 179\\
+Reconstructed records & 2 & 0\\
+Passing the grid & 0 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+For each returned pair recompute both blockers. To check its grid directly, form the graph on pairs described in Section 15. Seek three disjoint pairs with three mutually disjoint common neighbors. Six dummy points suffice since every coordinate pair contains an active point of a selected triple. The graph condition is equivalent to the existence of the nine required triples.
+
+\sub{Why a direct search is possible in the other cases}
+An incidence column of $V$ is a subset of its $v$ row indices. The three columns of any chosen triple must cover all indices. Two of the columns therefore cover at least $v-D$ indices. These restrictions are strongest when $D$ is close to $v/3$. They allow the last three cases in the table to be handled directly, starting with the 170 representatives from Section 14.
+
+\clearpage
+\sub{Enumerating the incidences of a fixed grid}
+For each representative order its active points, preferring points that complete triples. Assign every nonempty incidence mask of permitted degree consistent with the covering conditions. Rows with identical prefixes may be ordered so that the next incidences occupy the lowest available positions first. Permuting such rows preserves all previously assigned masks.
+
+Maintain the list of minimal covers of the $v$ row indices by assigned columns. Each is a member of $U$ in any completion. When adjoining a column, keep all old covers and generate those using the new one. Starting with that column, select an uncovered row and branch on the first available column of a proposed cover hitting that row. Exclude earlier alternatives in later branches. If a selected column has no uniquely covered row left, discard the branch. Further columns cannot restore such a witness. When all rows are covered and every selected column has a witness, the cover is minimal.
+
+Let $c$ be the current number of covers and $r$ the number of grid triples still using an unassigned point. The following tests follow from the preceding invariants.
+\begin{enumerate}
+\item Reject a cover of size below three, a degree above five among the covers, or $c+r>u$. The $r$ triples are distinct and absent from the current list.
+\item If more than $3(u-c)$ assigned points still appear in no triple, Lemma 8 cannot be satisfied within the remaining budget.
+\item In one row, each point without a private witness requires a distinct future cover. Include the missing positions needed for row size four in this count.
+\end{enumerate}
+After assigning the points of $S$, every row has size at least three because it hits nine triples and a point occurs in at most three of them. By Lemma 8 every additional point must belong to a four-element row. It is the unique additional point in that row. Choose a row of size three and branch over all allowed columns completing it. Preserve a row of size four for each earlier additional point. Once there are no deficient rows, no further point can be inserted. Check incomparability and require exactly $u$ minimal covers.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule $(v,D)$ & Representatives & Complete grid assignments & Solutions\\\midrule
+$(11,4)$ & 170 & 300 & 0\\
+$(12,4)$ & 170 & 2 & 0\\
+$(13,5)$ & 170 & 209,292 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+Here a complete assignment covers the points of $S$ before additional columns are tried. Counts depend on the search order and symmetry conventions. In the last line the first five representatives give 207,160 assignments and representatives 6--46 give 2,132. The remaining representatives give none.\done
+
+\chapterpage{The stabilized minimum}
+\sub{Checks on the final enumeration}
+For $(13,5)$ there are only four members of $U$ beyond the nine chosen triples. The recorded runs cover the following disjoint ranges after ignoring redundant work at batch boundaries.
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule Representatives & Number & Compatible pairs\\\midrule
+1--5 and 6--46 & 46 & 0\\
+47 & 1 & 0\\
+48--57 and 58--68 & 21 & 0\\
+69--119 & 51 & 0\\
+120--145 and 146--170 & 51 & 0\\\midrule
+Total & 170 & 0\\\bottomrule
+\end{tabular}
+\end{center}
+In representative 47 the first seven positions contain two disjoint pairs and three further points. The six triples on this support consist of one pair and one of these three points. The remaining triples are disjoint from the support. Swapping the pairs, swapping their endpoints and permuting the three points gives $2\cdot2^2\cdot 3!=48$ symmetries. Retaining the least prefix under these actions gives 304,964 visits at depth eight. Repeating the search without this extra reduction gives 8,262,055 visits. Neither run reaches a complete grid assignment.
+
+For representative 68 a second check uses the fact that if several chosen triples share a pair, all their third points must occur together in each row avoiding that pair. There are at least $v-2D$ such rows. The result agrees with the unrestricted test of this condition.
+
+\claim{Theorem 4 (computer-assisted)}{The stabilized minimum is $\sat(8)=102$.}
+\pf The endpoint rows and the next two rows on each side contribute at least $2(1+7+17)=50$ by Sections 7--10. Proposition 3 gives 25 as the minimum middle cost. If both middle costs are at least 26 their sum is at least 52. If one is 25, Lemma 6 excludes 25 opposite it and Proposition 4 excludes 26. The opposite cost is therefore at least 27. In both cases
+\[
+                |\F|\ge 50+\min\{26+26,25+27\}=102.
+\]
+Theorem 3 attains the bound with profile $(1,7,17,26,26,17,7,1)$.\done
+
+The conclusion uses the finite classifications in Propositions 1, 3 and 4. The last proposition classifies the possibility of adjacency to cost 25. A catalogue of all cost-26 pairs without the grid condition is unnecessary for the theorem and remains incomplete. The argument does not decide whether a different optimal family can realize $25+27$.
+
+\chapterpage{An improved exponential bound}
+\claim{Corollary 2}{For every positive integer $k$,
+\[
+ \sat(k)\le 2^{\alpha k},\qquad
+ \alpha=\frac{\log_2 2585}{12}\approx0.9446623804.
+\]
+In particular the corresponding saving is $\varepsilon=1-\alpha\approx0.0553376196$.}
+\pf The construction of Theorem 3 has 51 members of each type. For composition we instead use the asymmetric certificate in \texttt{Cost26/asym.json}. It has an eleven-point core, 47 members avoiding the remaining block and 55 containing it. The file lists the masks on thirteen points, with the last two positions representing the block. The test of Section 12 checks height eight and all 3,994 missing sets for $n=12$ and 8,090 for $n=13$. The three possible block intersections give the extension to every $n\ge13$.
+
+Both endpoints occur, and every core point occurs in a small member. Thus the block is an entire class of indistinguishable points. Complementation interchanges the two counts. Apply the product rule of [2, Lemma 18 and Remark 19] to the family and its complement. The parameter is $8+8-2=14$ and the two counts are both $47\cdot55=2585$. After $j$ copies of this product the parameter is $12j+2$ and both counts equal $2585^j$.
+
+\sub{The remainder covers every parameter}
+For $k\ge2$ write $k-2=12j+s$ with $0\le s\le11$. Compose with the Boolean construction of Section 6 on $s$ fresh coordinates and one block. For $j=0$ take this construction alone. This yields
+\[
+                \sat(12j+2+s)\le 2^{s+1}2585^j .
+\]
+Taking logarithms and using $12/13<\alpha<1$ gives
+\begin{align*}
+ \log_2\sat(k)&\le\alpha k+1-2\alpha+(1-\alpha)s\\
+ &\le\alpha k+12-13\alpha<\alpha k .
+\end{align*}
+For $k=1$ the family consisting of the empty set suffices.\done
+
+The gain over the earlier exponent $\log_2(53)/6$ comes from the smaller product of the two part sizes. Even among the new examples, the balanced product is $51^2=2601$, whereas the asymmetric pair saves sixteen per product. This bound uses the upper certificate and the composition lemma alone. It is independent of the exclusion of 101.
+
 \appendix
 \chapterpage{Verification and sources}
-\sub{Reproducing the checks}
-The companion archive contains the source, data and expected outputs. Run the following from the directory containing \texttt{layers.json}, with Python 3 assertions enabled and a C++17 compiler named \texttt{clang++}. Use a working copy because the generators overwrite their outputs.
+\sub{The proof of 102}
+Use a working copy with assertions enabled, Python 3.10 or newer, Bash and a C++17 compiler. Use the directories under \texttt{Verification} in the companion package. In \texttt{Cost26} run
+\begin{verbatim}
+python3 chains.py
+python3 review102.py
+\end{verbatim}
+The first checks both constructions. The second checks the nine-point construction separately by dynamic programming on the full Boolean lattice. For the lower bound, start with the archived results in \texttt{Exclude101}.
+\begin{verbatim}
+python3 audit7.py
+python3 check.py
+python3 verify.py early.out early2.out p.out p2.out Q.out Q.2out \
+    L.out L.2out Final.out Final.2out
+python3 dw.py W11.out W12.out W13.out H12.out H13.out
+python3 audit_final.py
+\end{verbatim}
+The expected checks include 2,761 inputs, one class failing the grid test, and coverage of all 170 representatives in the last case. The log audit establishes which cases were recorded. Recomputing the searches also tests the generation of the records. Use separate copies for these two tasks.
+\begin{verbatim}
+bash run7.sh
+bash run6.sh
+bash runV.sh
+bash remaining.sh seven
+bash remaining.sh eight 1 46
+bash remaining.sh eight 47 47
+bash remaining.sh eight 48 170
+\end{verbatim}
+The two optional controls are \texttt{bash remaining.sh sym} for representative 47 and \texttt{bash remaining.sh links} for 68. The preceding classifications use the separate scripts in the guide. In particular the final audit does not regenerate the input catalogues.
+\clearpage
+\sub{Earlier construction and preliminary bounds}
+The directory \texttt{Sperner} in the supplement contains the source, data and expected outputs. Run the following from the directory containing \texttt{layers.json}, with Python 3 assertions enabled and a C++17 compiler named \texttt{clang++}. Use a working copy because the generators overwrite their outputs.
 \begin{verbatim}
 python3 -B audit.py
 python3 -B witness.py
@@ -406,7 +751,15 @@ python3 -B repeat.py
 \end{verbatim}
 The first two checks use different chain tests. The first reads the certificate directly. The second rebuilds the family from the three input lists. For block sizes $2,3,4,5$ the audit checks $3990$, $8086$, $16278$ and $32662$ insertions. The last two commands must each report zero candidates at $s=5$. The enumerators differ, but both use the same reconstruction code. Run \texttt{python3 -B replay.py} to repeat Step 3 using the archived graph logs and the same low-degree seeds. This implementation enumerates transversals by subset size. For the two inputs it restores respectively $(4,55,2,0)$ and $(4,36,1,0)$ labelled families before union with the seeds. Agreement does not certify completeness.
 \sub{Provenance and limitations}
-Lucca Jordão Chaves selected the problem and directed the investigation. GPT 6.3 Astra assisted with the mathematical formulation, development of the proofs and construction of the 106-member family. It also wrote the software, ran the checks and drafted the manuscript. The heuristic search in \texttt{augment.cpp} is not used to prove optimality. A preliminary candidate of size 98 failed the distinctness test and was discarded. The two implementations are not independent human reviews. Lean 4.12.0 checks the 106 masks, their layer order and all 4096 insertion tests at $n=12$ via \texttt{native\_decide}, counting existing members as automatic passes. This does not formalize the general theorem. The Lean development in [3] has not been replayed here. Independent human verification and a broader literature review remain pending.
+Lucca Jordão Chaves selected the problem and directed the investigation. GPT 6.3 Astra assisted in formulating and developing the arguments, constructing the families, writing and running the verification software, and preparing the manuscript. The equality in this manuscript is established by a computer-assisted argument. The accompanying Lean development includes the $102$-set upper bound, canonical layer reductions, and the integer form of the asymptotic upper bound. The lower bound here is presented through the mathematical coverage arguments and external enumerations. Independent mathematical review of the classification and the programs remains pending.
+
+\sub{Dependencies for reproduction}
+\begin{itemize}
+\item \textbf{Upper bound.} The masks in \texttt{Cost26/layers102.json} encode the construction. Verify the certificate and apply the extension argument in Section~12 to obtain the bound for all $n\ge10$.
+\item \textbf{Local lower bounds.} The graph search and reconstruction in Sections~9--11 give the second-layer bound. Section~13 uses the external $(3,3)$ classification and the residual searches to establish the middle-layer bound and its equality type.
+\item \textbf{Adjacent layers.} The cost-$25$ type forces nine distinct triples in its neighbor. Sections~14--17 use this condition to constrain cost $26$, so the search need only exclude cost-$26$ pairs satisfying the grid condition.
+\item \textbf{Asymptotic bound.} The asymmetric certificate in \texttt{Cost26/asym.json} and its complement are the inputs. The composition argument in Section~18 uses only upper-bound constructions.
+\end{itemize}
 \sub{References}
 {\small
 [1] F. Charton, J. S. Ellenberg, A. Z. Wagner and G. Williamson.
